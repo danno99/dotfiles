@@ -13,6 +13,25 @@ if [[ -f /etc/ly/config.ini ]]; then
         -e 's/^bigclock = .*/bigclock = en/' /etc/ly/config.ini
 fi
 
+# Switch the boot login without interrupting the current session.
+ly_unit=ly@tty2.service
+display_manager_link=/etc/systemd/system/display-manager.service
+display_manager_unit=
+if [[ -L $display_manager_link && -e $display_manager_link && ! $display_manager_link -ef /dev/null ]]; then
+    display_manager_unit=$(systemctl show --property=Id --value display-manager.service)
+    if [[ $display_manager_unit != *.service || $display_manager_unit == *@.service ||
+        $display_manager_unit == display-manager.service ]]; then
+        printf 'Could not identify the unit behind %s.\n' "$display_manager_link" >&2
+        exit 1
+    fi
+fi
+
+sudo systemctl enable "$ly_unit"
+sudo systemctl disable getty@tty2.service
+if [[ -n $display_manager_unit && $display_manager_unit != "$ly_unit" ]]; then
+    sudo systemctl disable -- "$display_manager_unit"
+fi
+
 # Install EasyEffects presets once, for either supported data layout.
 if command -v easyeffects >/dev/null &&
     ! compgen -G "${XDG_DATA_HOME:-$HOME/.local/share}/easyeffects/output/*.json" >/dev/null &&

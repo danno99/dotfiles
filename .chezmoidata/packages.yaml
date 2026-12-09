@@ -9,6 +9,7 @@ packages:
       - paru
       - foot
       - ly
+      - wayland
       - xwayland-satellite
       - helium-browser-bin
       - ttf-jetbrains-mono-nerd

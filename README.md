@@ -45,7 +45,7 @@ The DNS hook uses the local `systemd-resolved` stub with Quad9, DNS-over-TLS, an
 
 | Area | Behavior |
 | --- | --- |
-| Ly | Updates existing `animation` and `bigclock` assignments to `matrix` and `en` in `/etc/ly/config.ini` when that file exists. |
+| Ly | Enables `ly@tty2.service` and disables the TTY 2 getty and any other display manager registered as `display-manager.service` for the next boot. Updates existing `animation` and `bigclock` assignments to `matrix` and `en`. The package manifest includes `wayland`. Select a Wayland session in Ly if your desktop provides one. |
 | EasyEffects | If EasyEffects is installed and neither of the user’s EasyEffects output directories contains a JSON preset, downloads and runs the upstream EasyEffects Presets installer from its `master` branch. The hook passes `1` as the installer’s input. |
 | Group membership | Adds the current user to any of `render`, `audio`, `video`, and `realtime` that exist and are missing from their memberships. Start a new login session to pick up group changes. |
 
