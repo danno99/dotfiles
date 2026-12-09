@@ -10,6 +10,7 @@ packages:
       - foot
       - ly
       - wayland
+      - niri
       - xwayland-satellite
       - helium-browser-bin
       - ttf-jetbrains-mono-nerd

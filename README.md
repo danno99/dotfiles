@@ -4,7 +4,7 @@ This chezmoi repository manages a CachyOS desktop and detects the ASUS ROG Flow 
 
 ## Install on CachyOS
 
-Use your regular account in an interactive terminal with `sudo` access. The package hook uses your configured Pacman repositories and uses `paru` for missing AUR packages. Install Niri 25.11 or newer separately for this desktop configuration.
+Use your regular account in an interactive terminal with `sudo` access. The package hook installs Niri and the other desktop packages from your configured Pacman repositories and uses `paru` for missing AUR packages.
 
 ```bash
 sudo pacman -S --needed chezmoi git
