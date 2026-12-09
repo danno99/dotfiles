@@ -1,0 +1,51 @@
+#!/bin/bash
+# Rerun when the package manifest or this template changes.
+set -euo pipefail
+
+if (( EUID == 0 )); then
+    echo "Run chezmoi as your regular user so paru can build AUR packages." >&2
+    exit 1
+fi
+
+requested=(
+    {{ range .packages.cachyos.install }}{{ . | quote }} {{ end }}
+    {{ if includeTemplate "flow-z13-detected" . -}}
+    {{ range .packages.cachyos.flowZ13 }}{{ . | quote }} {{ end }}
+    {{ end -}}
+)
+declare -A wanted=()
+repo_packages=()
+aur_packages=()
+
+if (( ${#requested[@]} )); then
+    # Refresh package databases together with a full upgrade.
+    sudo pacman -Syu --noconfirm
+fi
+
+for pkg in "${requested[@]}"; do
+    [[ ${wanted[$pkg]:-} ]] && continue
+    wanted[$pkg]=1
+
+    if pacman -Si -- "$pkg" &>/dev/null; then
+        repo_packages+=("$pkg")
+    elif ! pacman -Q -- "$pkg" &>/dev/null; then
+        aur_packages+=("$pkg")
+    fi
+done
+
+# Use configured repos for binaries, including paru itself on CachyOS.
+# Only missing packages outside those repos go to paru.
+if (( ${#repo_packages[@]} )); then
+    sudo pacman -S --needed --noconfirm -- "${repo_packages[@]}"
+fi
+
+if (( ${#aur_packages[@]} )); then
+    if ! command -v paru >/dev/null; then
+        printf 'Install paru to continue with these AUR packages: %s\n' "${aur_packages[*]}" >&2
+        exit 1
+    fi
+    sudo pacman -S --needed --noconfirm base-devel git
+    paru -S --needed --noconfirm -- "${aur_packages[@]}"
+fi
+
+echo "Package setup complete."

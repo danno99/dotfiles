@@ -1,0 +1,12 @@
+{
+  "defaultBrowser": "helium",
+  "browsers": {
+    "helium": {
+      "displayName": "Helium",
+      "engine": "chromium",
+      "attach": {
+        "browserURL": "http://127.0.0.1:9222"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{{- $productName := "/sys/class/dmi/id/product_name" -}}
+{{- if and (includeTemplate "cachyos-detected" .) (stat $productName) -}}
+    {{- if hasPrefix "ROG Flow Z13 GZ302" (include $productName | trim) -}}
+true
+    {{- end -}}
+{{- end -}}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Forward Pi harness connections to Helium
+BindsTo=pi-helium.service
+After=pi-helium.service
+PartOf=pi-helium.socket graphical-session.target
+
+[Service]
+Type=notify
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=1min 127.0.0.1:9223

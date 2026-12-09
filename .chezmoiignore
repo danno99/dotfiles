@@ -1,0 +1,20 @@
+README.md
+{{ if not (includeTemplate "cachyos-detected" .) -}}
+.chezmoiscripts/install-packages.sh
+.chezmoiscripts/configure-cachyos-dns.sh
+.chezmoiscripts/configure-cachyos-host.sh
+{{ end -}}
+{{ if not (includeTemplate "flow-z13-detected" .) -}}
+.chezmoiscripts/setup-flow-z13.sh
+.config/systemd/user/flow-z13-undervolt.service
+.config/systemd/user/default.target.wants/flow-z13-undervolt.service
+.config/llama-server
+.config/llama-server/**
+.config/systemd/user/llama-router.service
+.config/systemd/user/pi-helium.service
+.config/systemd/user/pi-helium-proxy.service
+.config/systemd/user/pi-helium.socket
+.local/bin/update-strix-llama
+.pi
+.pi/**
+{{ end -}}

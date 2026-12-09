@@ -1,0 +1,10 @@
+[Unit]
+Description=Listen for Pi harness connections to Helium
+PartOf=graphical-session.target
+
+[Socket]
+ListenStream=127.0.0.1:9222
+Service=pi-helium-proxy.service
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,55 @@
+# CachyOS package preferences.
+# install: use configured repositories first, then paru for missing AUR packages.
+packages:
+  cachyos:
+    install:
+      # chezmoi is the bootstrap tool; --needed makes it a no-op once installed
+      - chezmoi
+      - jq
+      - paru
+      - foot
+      - ly
+      - xwayland-satellite
+      - helium-browser-bin
+      - ttf-jetbrains-mono-nerd
+      - dux-shell
+      - nautilus
+      - loupe
+      - neovim
+      - git
+      - github-cli
+      - mise
+      - podman
+      - podman-compose
+      - podman-docker
+      - fzf
+      - easyeffects
+      - lsp-plugins-lv2
+      - calf
+      - zam-plugins-lv2
+      - mda.lv2
+      - mpv
+      - celluloid
+      - uv
+      - zoxide
+      - base-devel
+    flowZ13:
+      # Graphics driver and hardware controls
+      - vulkan-radeon
+      - ryzen_smu-dkms-git
+      - z13ctl-bin
+      # Strix Llama build dependencies
+      - cmake
+      - ninja
+      - vulkan-headers
+      - shaderc
+      - spirv-headers
+      - vulkan-icd-loader
+      # QEMU/libvirt virtualization
+      - qemu-desktop
+      - virt-manager
+      - swtpm
+      - dnsmasq
+      - vde2
+      - openbsd-netcat
+      - libvirt

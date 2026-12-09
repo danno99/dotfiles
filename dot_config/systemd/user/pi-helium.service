@@ -1,0 +1,12 @@
+[Unit]
+Description=Helium Browser for Pi Agent
+PartOf=graphical-session.target
+After=graphical-session.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/helium-browser --user-data-dir=%h/.local/share/pi-helium --remote-debugging-port=9223 --remote-debugging-address=127.0.0.1
+# Hold the incoming connection until Helium's DevTools listener is ready.
+ExecStartPost=/usr/bin/timeout 20s /usr/bin/bash -c 'until /usr/bin/curl --noproxy "*" --fail --silent --max-time 1 http://127.0.0.1:9223/json/version >/dev/null; do sleep 0.2; done'
+TimeoutStartSec=25s

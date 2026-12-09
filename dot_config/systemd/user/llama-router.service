@@ -1,0 +1,30 @@
+[Unit]
+Description=llama.cpp Router Server (Large GPU Models)
+After=network.target
+
+[Service]
+Type=exec
+Environment="RADV_PERFTEST=nogttspill"
+Environment="GGML_VK_PREFER_HOST_MEMORY=1"
+Environment="LD_LIBRARY_PATH=%h/.local/opt/strix-llama/lib"
+Environment="LLAMA_ARG_MODELS_DIR=%h/.local/share/models"
+LimitMEMLOCK=infinity
+
+# Hardware performance optimizations on AMD Strix Halo:
+# Pin primary Vulkan models to CCX 0 (Cores 0-7, Threads 0-7, 16-23) to eliminate cross-CCX L3 cache bounce
+CPUAffinity=0-7,16-23
+Nice=-10
+
+ExecStart=%h/.local/opt/strix-llama/bin/llama-server \
+    --models-preset %h/.config/llama-server/router.ini \
+    --models-max 1 \
+    --host 127.0.0.1 \
+    --port 8080
+
+TimeoutStopSec=15
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
