@@ -3,3 +3,8 @@
         clip-to-geometry true
         draw-border-with-background false
     }
+
+    window-rule {
+        match app-id=r#"^dev\.duxlabs\.files$"# title=r#"^(Open|Save|Select|Upload|Export|Import)"#
+        open-floating true
+    }

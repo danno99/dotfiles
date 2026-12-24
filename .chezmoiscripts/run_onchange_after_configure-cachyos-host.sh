@@ -32,6 +32,11 @@ if [[ -n $display_manager_unit && $display_manager_unit != "$ly_unit" ]]; then
     sudo systemctl disable -- "$display_manager_unit"
 fi
 
+# Set Dux Files (dfiles) as the default file manager.
+if command -v dfiles >/dev/null && command -v xdg-mime >/dev/null; then
+    xdg-mime default dev.duxlabs.files.desktop inode/directory || true
+fi
+
 # Install EasyEffects presets once, for either supported data layout.
 if command -v easyeffects >/dev/null &&
     ! compgen -G "${XDG_DATA_HOME:-$HOME/.local/share}/easyeffects/output/*.json" >/dev/null &&

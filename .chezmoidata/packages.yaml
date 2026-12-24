@@ -15,7 +15,9 @@ packages:
       - helium-browser-bin
       - ttf-jetbrains-mono-nerd
       - dux-shell
-      - nautilus
+      - dux-files
+      - udisks2
+      - gvfs
       - loupe
       - neovim
       - git
