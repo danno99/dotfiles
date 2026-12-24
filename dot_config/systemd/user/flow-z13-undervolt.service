@@ -3,5 +3,5 @@ Description=Apply the Flow Z13 undervolt at user manager startup
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/z13ctl undervolt --set -40
+ExecStart=/usr/bin/env z13ctl undervolt --set -40
 RemainAfterExit=yes

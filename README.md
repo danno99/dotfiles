@@ -1,6 +1,6 @@
-# CachyOS dotfiles
+# Desktop dotfiles
 
-This chezmoi repository manages a CachyOS desktop and detects the ASUS ROG Flow Z13 with AMD Strix Halo for hardware-specific setup. It includes Bash, Niri, DMS, Foot, Git, Pi agent settings, wallpapers, and systemd user units.
+This chezmoi repository manages user dotfiles for CachyOS and NixOS desktops and detects the ASUS ROG Flow Z13 with AMD Strix Halo for hardware-specific setup. It includes Bash, Niri, DMS, Foot, Git, Pi agent settings, wallpapers, and systemd user units. On CachyOS, it also manages system packages and host setup; on NixOS, system packages and host configuration are expected to live in a separate NixOS configuration.
 
 ## Install on CachyOS
 
@@ -20,6 +20,16 @@ To deploy a single file, pass its destination path to `chezmoi apply`.
 ```bash
 chezmoi diff ~/.bashrc
 chezmoi apply ~/.bashrc
+```
+
+## Install on NixOS
+
+Manage system packages, DNS, display manager, libvirt, kernel modules, and Flow Z13 boot parameters in your separate NixOS configuration. Chezmoi automatically skips all CachyOS package, host, and hardware scripts on NixOS while deploying the shared dotfiles and Flow Z13 user units.
+
+```bash
+chezmoi init danno99
+chezmoi diff
+chezmoi apply
 ```
 
 ## Package manifest
@@ -69,7 +79,7 @@ On CachyOS, chezmoi checks the DMI product name and selects the [hardware hook](
 
 ## Set up the llama router
 
-Chezmoi deploys the Strix Llama updater, model presets, and router service only on a detected Flow Z13 GZ302 running CachyOS.
+Chezmoi deploys the Strix Llama updater, model presets, and router service on a detected Flow Z13 GZ302.
 
 After applying the dotfiles, build Strix Llama as your regular user. The updater uses CMake and Ninja to build with Vulkan, native CPU optimizations, and OpenSSL. It keeps its checkout in `~/.local/src/strix-llama.cpp` and installs to `~/.local/opt/strix-llama`.
 

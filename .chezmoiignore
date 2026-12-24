@@ -3,6 +3,7 @@ README.md
 .chezmoiscripts/install-packages.sh
 .chezmoiscripts/configure-cachyos-dns.sh
 .chezmoiscripts/configure-cachyos-host.sh
+.chezmoiscripts/setup-flow-z13.sh
 {{ end -}}
 {{ if not (includeTemplate "flow-z13-detected" .) -}}
 .chezmoiscripts/setup-flow-z13.sh
