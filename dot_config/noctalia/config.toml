@@ -1,0 +1,63 @@
+[audio]
+enable_overdrive = true
+
+[wallpaper]
+enabled = true
+directory = "/home/dan/Pictures/Wallpapers"
+
+[wallpaper.automation]
+enabled = true
+interval_seconds = 1800
+order = "random"
+recursive = false
+pause_on_fullscreen = true
+
+[widget.media]
+enabled = false
+
+[bar.default]
+position = "top"
+margin_ends = 0
+margin_edge = 0
+radius = 0
+concave_edge_corners = false
+thickness = 26
+padding = 8
+widget_spacing = 4
+capsule = false
+end = [
+    "tray",
+    "cpu",
+    "ram",
+    "gpu",
+    "network",
+    "volume",
+    "brightness",
+    "battery",
+    "clipboard",
+    "notifications",
+    "bluetooth",
+    "control-center",
+    "session",
+]
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+visualization = "graph"
+scale = 1.35
+show_value = false
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+visualization = "graph"
+scale = 1.35
+show_value = false
+
+[widget.gpu]
+type = "sysmon"
+stat = "gpu_usage"
+visualization = "graph"
+scale = 1.35
+show_value = false

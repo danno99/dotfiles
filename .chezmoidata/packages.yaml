@@ -14,10 +14,8 @@ packages:
       - xwayland-satellite
       - helium-browser-bin
       - ttf-jetbrains-mono-nerd
-      - dux-shell
-      - dux-files
-      - udisks2
-      - gvfs
+      - base-devel
+      - noctalia
       - loupe
       - neovim
       - git
@@ -26,6 +24,12 @@ packages:
       - podman
       - podman-compose
       - podman-docker
+      - thunar
+      - gvfs
+      - tumbler
+      - thunar-archive-plugin
+      - thunar-volman
+      - adw-gtk-theme
       - fzf
       - easyeffects
       - lsp-plugins-lv2
@@ -36,7 +40,6 @@ packages:
       - celluloid
       - uv
       - zoxide
-      - base-devel
     flowZ13:
       # Graphics driver and hardware controls
       - vulkan-radeon

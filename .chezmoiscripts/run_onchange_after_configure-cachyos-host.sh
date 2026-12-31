@@ -32,9 +32,17 @@ if [[ -n $display_manager_unit && $display_manager_unit != "$ly_unit" ]]; then
     sudo systemctl disable -- "$display_manager_unit"
 fi
 
-# Set Dux Files (dfiles) as the default file manager.
-if command -v dfiles >/dev/null && command -v xdg-mime >/dev/null; then
-    xdg-mime default dev.duxlabs.files.desktop inode/directory || true
+# Configure GTK dark theme via gsettings.
+if command -v gsettings >/dev/null; then
+    if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+        gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' || true
+        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
+    elif command -v dbus-run-session >/dev/null; then
+        dbus-run-session -- sh -c "
+            gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+        " || true
+    fi
 fi
 
 # Install EasyEffects presets once, for either supported data layout.

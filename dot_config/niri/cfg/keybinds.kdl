@@ -7,22 +7,22 @@ binds {
 
     // ─── Applications ───
     MOD+RETURN                          hotkey-overlay-title="Open Terminal" { spawn "foot"; }
-    MOD+A                               hotkey-overlay-title="Open App Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    MOD+A                               hotkey-overlay-title="Open App Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     MOD+B                               hotkey-overlay-title="Open Browser" { spawn "helium-browser"; }
     MOD+C                               hotkey-overlay-title="Open Code" { spawn "code"; }
-    MOD+E                               hotkey-overlay-title="Open File Manager" { spawn "dfiles"; }
+    MOD+E                               hotkey-overlay-title="Open File Manager" { spawn "thunar"; }
     MOD+P                               hotkey-overlay-title="Open Screenshot" { spawn "dms" "screenshot"; }
-    MOD+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lockAndOutputsOff"; }
+    MOD+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn "noctalia" "msg" "session" "lock"; }
 
     // ─── Audio Controls ───
-    XF86AUDIORAISEVOLUME                allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
-    XF86AUDIOLOWERVOLUME                allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
-    XF86AUDIOMUTE                       allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
-    XF86AUDIOMICMUTE                    allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AUDIORAISEVOLUME                allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AUDIOLOWERVOLUME                allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AUDIOMUTE                       allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86AUDIOMICMUTE                    allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
     
     // ─── Brightness Controls ───
-    XF86MONBRIGHTNESSUP                 allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
-    XF86MONBRIGHTNESSDOWN               allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+    XF86MONBRIGHTNESSUP                 allow-when-locked=true { spawn "noctalia" "msg" "brightness-up" "current" "5%"; }
+    XF86MONBRIGHTNESSDOWN               allow-when-locked=true { spawn "noctalia" "msg" "brightness-down" "current" "5%"; }
 
     // ─── Window Movement and Focus ───
     MOD+Q                               { close-window; }
