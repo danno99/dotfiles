@@ -21,6 +21,9 @@ pause_on_fullscreen = true
 [widget.media]
 enabled = false
 
+[widget.clock]
+format = "{:%A, %B %-d, %Y %-I:%M %p}"
+
 [bar.default]
 position = "top"
 margin_ends = 0
@@ -31,6 +34,8 @@ thickness = 26
 padding = 8
 widget_spacing = 4
 capsule = false
+start = ["launcher", "workspaces", "clock"]
+center = []
 end = [
     "tray",
     "cpu",
