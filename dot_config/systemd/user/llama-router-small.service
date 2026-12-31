@@ -1,0 +1,29 @@
+[Unit]
+Description=llama.cpp Router Server (Small Concurrent Models)
+After=network.target
+
+[Service]
+Type=exec
+Environment="RADV_PERFTEST=nogttspill"
+Environment="GGML_VK_PREFER_HOST_MEMORY=1"
+Environment="LD_LIBRARY_PATH=%h/.local/opt/strix-llama/lib"
+Environment="LLAMA_ARG_MODELS_DIR=%h/.local/share/models-small"
+
+# Hardware performance optimizations on AMD Strix Halo:
+# Pin small models to CCX 1 (Cores 8-15, Threads 8-15, 24-31) to stay off CCX 0 used by llama-router
+CPUAffinity=8-15,24-31
+Nice=-5
+
+ExecStart=%h/.local/opt/strix-llama/bin/llama-server \
+    --models-preset %h/.config/llama-server/router-small.ini \
+    --models-max 4 \
+    --host 127.0.0.1 \
+    --port 8081
+
+TimeoutStopSec=15
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
