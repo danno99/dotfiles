@@ -30,6 +30,8 @@ end = [
     "cpu",
     "ram",
     "gpu",
+    "net_up",
+    "net_down",
     "network",
     "volume",
     "brightness",
@@ -45,19 +47,33 @@ end = [
 type = "sysmon"
 stat = "cpu_usage"
 visualization = "graph"
-scale = 1.35
+scale = 0.85
 show_value = false
 
 [widget.ram]
 type = "sysmon"
 stat = "ram_used"
 visualization = "graph"
-scale = 1.35
+scale = 0.85
 show_value = false
 
 [widget.gpu]
 type = "sysmon"
 stat = "gpu_usage"
 visualization = "graph"
-scale = 1.35
+scale = 0.85
+show_value = false
+
+[widget.net_down]
+type = "sysmon"
+stat = "net_rx"
+visualization = "graph"
+scale = 0.85
+show_value = false
+
+[widget.net_up]
+type = "sysmon"
+stat = "net_tx"
+visualization = "graph"
+scale = 0.85
 show_value = false
