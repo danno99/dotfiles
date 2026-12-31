@@ -5,6 +5,9 @@ enable_overdrive = true
 enabled = true
 directory = "/home/dan/Pictures/Wallpapers"
 
+[widget.wallpaper]
+enabled = false
+
 [wallpaper.automation]
 enabled = true
 interval_seconds = 1800
