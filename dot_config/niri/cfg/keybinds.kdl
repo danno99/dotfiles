@@ -11,7 +11,7 @@ binds {
     MOD+B                               hotkey-overlay-title="Open Browser" { spawn "helium-browser"; }
     MOD+C                               hotkey-overlay-title="Open Code" { spawn "code"; }
     MOD+E                               hotkey-overlay-title="Open File Manager" { spawn "thunar"; }
-    MOD+P                               hotkey-overlay-title="Open Screenshot" { spawn "dms" "screenshot"; }
+    MOD+P                               hotkey-overlay-title="Open Screenshot" { spawn "noctalia" "msg" "screenshot-region"; }
     MOD+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn "noctalia" "msg" "session" "lock"; }
 
     // ─── Audio Controls ───

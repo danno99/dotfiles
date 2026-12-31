@@ -1,6 +1,6 @@
 # Desktop dotfiles
 
-This chezmoi repository manages user dotfiles for CachyOS and NixOS desktops and detects the ASUS ROG Flow Z13 with AMD Strix Halo for hardware-specific setup. It includes Bash, Niri, DMS, Foot, Git, Pi agent settings, wallpapers, and systemd user units. On CachyOS, it also manages system packages and host setup; on NixOS, system packages and host configuration are expected to live in a separate NixOS configuration.
+This chezmoi repository manages user dotfiles for CachyOS and NixOS desktops and detects the ASUS ROG Flow Z13 with AMD Strix Halo for hardware-specific setup. It includes Bash, Niri, Noctalia, Foot, Git, Pi agent settings, wallpapers, and systemd user units. On CachyOS, it also manages system packages and host setup; on NixOS, system packages and host configuration are expected to live in a separate NixOS configuration.
 
 ## Install on CachyOS
 
@@ -56,7 +56,7 @@ The DNS hook uses the local `systemd-resolved` stub with Quad9, DNS-over-TLS, an
 | Area | Behavior |
 | --- | --- |
 | Ly | Enables `ly@tty2.service` and disables the TTY 2 getty and any other display manager registered as `display-manager.service` for the next boot. Updates existing `animation` and `bigclock` assignments to `matrix` and `en`. The package manifest includes `wayland`. Select a Wayland session in Ly if your desktop provides one. |
-| Dux Files | If `dfiles` and `xdg-mime` are installed, sets `dev.duxlabs.files.desktop` as the default `inode/directory` handler. |
+| GTK theme | If `gsettings` is installed, sets `gtk-theme` to `adw-gtk3-dark` and `color-scheme` to `prefer-dark` (using `dbus-run-session` when no session bus is active). |
 | EasyEffects | If EasyEffects is installed and neither of the user’s EasyEffects output directories contains a JSON preset, downloads and runs the upstream EasyEffects Presets installer from its `master` branch. The hook passes `1` as the installer’s input. |
 | Group membership | Adds the current user to any of `render`, `audio`, `video`, and `realtime` that exist and are missing from their memberships. Start a new login session to pick up group changes. |
 
@@ -64,7 +64,7 @@ Some host setup steps report an error or skip a change while the hook continues.
 
 ## Desktop startup and displays
 
-Niri starts DMS and sets the GTK dark-mode preference through `gsettings` at session startup. Both commands are in [`cfg/autostart.kdl`](dot_config/niri/cfg/autostart.kdl).
+Niri starts Noctalia and sets the GTK dark-mode preference through `gsettings` at session startup. Both commands are in [`cfg/autostart.kdl`](dot_config/niri/cfg/autostart.kdl). Noctalia's configuration is templated at [`dot_config/noctalia/config.toml.tmpl`](dot_config/noctalia/config.toml.tmpl) so the wallpaper directory resolves from `.chezmoi.homeDir`.
 
 Niri detects connected displays and chooses their preferred modes. Run `niri msg outputs` from the session to check the selected refresh rate and scale. The shared configuration leaves these choices to Niri.
 
@@ -78,21 +78,26 @@ On CachyOS, chezmoi checks the DMI product name and selects the [hardware hook](
 - Runs `flow-z13-undervolt.service` when the systemd user manager starts, including at a console login. Chezmoi links the unit to the user `default.target`. To apply the undervolt in an already running session after deployment, run `systemctl --user daemon-reload && systemctl --user start flow-z13-undervolt.service`.
 - On Limine systems, appends missing `amd_iommu=off`, `amdgpu.gttsize=57344`, `ttm.pages_limit=14680064`, and `ttm.page_pool_size=14680064` arguments and refreshes boot entries. The hardware hook preserves existing values for those keys. If the refresh fails, rerun `chezmoi apply` before rebooting.
 
-## Set up the llama router
+## Set up the llama routers
 
-Chezmoi deploys the Strix Llama updater, model presets, and router service on a detected Flow Z13 GZ302.
+Chezmoi deploys the Strix Llama updater, model presets, and router services on a detected Flow Z13 GZ302.
 
 After applying the dotfiles, build Strix Llama as your regular user. The updater uses CMake and Ninja to build with Vulkan, native CPU optimizations, and OpenSSL. It keeps its checkout in `~/.local/src/strix-llama.cpp` and installs to `~/.local/opt/strix-llama`.
 
 ```bash
 ~/.local/bin/update-strix-llama &&
     systemctl --user daemon-reload &&
-    systemctl --user enable --now llama-router.service
+    systemctl --user enable --now llama-router.service llama-router-small.service
 ```
 
-The package hook leaves router activation to this step. The [router unit](dot_config/systemd/user/llama-router.service) listens on `127.0.0.1:8080` and allows one loaded model at a time. The unit’s CPU affinity and the presets’ Vulkan and memory settings are tuned for Strix Halo.
+The package hook leaves router activation to this step. Both units' CPU affinity and presets' Vulkan and memory settings are tuned for Strix Halo:
 
-The router discovers GGUF files in `~/.local/share/models`. Put each model and its companion GGUF files in a subdirectory named after the corresponding section in [`router.ini`](dot_config/llama-server/router.ini). To use a different directory for the service, run `systemctl --user edit llama-router.service` and add a drop-in like this.
+| Service | Listen address | Models directory | Preset | Max loaded | CPU affinity |
+| --- | --- | --- | --- | --- | --- |
+| [`llama-router.service`](dot_config/systemd/user/llama-router.service) | `127.0.0.1:8080` | `~/.local/share/models` | [`router.ini`](dot_config/llama-server/router.ini) | 1 | CCX 0 (`0-7,16-23`) |
+| [`llama-router-small.service`](dot_config/systemd/user/llama-router-small.service) | `127.0.0.1:8081` | `~/.local/share/models-small` | [`router-small.ini`](dot_config/llama-server/router-small.ini) | 4 | CCX 1 (`8-15,24-31`) |
+
+Each router discovers GGUF files in its models directory. Put each model and its companion GGUF files in a subdirectory named after the corresponding section in its preset file. To use a different directory for a service, run `systemctl --user edit <service>` and add a drop-in like this.
 
 ```ini
 [Service]
@@ -111,8 +116,8 @@ Use `~/.local/bin/update-strix-llama` for later updates. It records the revision
 Use these commands to check the service status and read its recent logs.
 
 ```bash
-systemctl --user status llama-router.service
-journalctl --user -u llama-router.service -n 50 --no-pager
+systemctl --user status llama-router.service llama-router-small.service
+journalctl --user -u llama-router.service -u llama-router-small.service -n 50 --no-pager
 ```
 
 ## Set up Helium for Pi
@@ -134,7 +139,7 @@ Pi connects to `127.0.0.1:9222`, which starts Helium on demand. After the last c
 | [`.chezmoiscripts/`](.chezmoiscripts/) | Package installation, DNS, shared host setup, and Flow Z13 setup hooks |
 | [`.chezmoiignore`](.chezmoiignore) and [`.chezmoitemplates/`](.chezmoitemplates/) | Deployment rules and shared machine detection |
 | [`dot_bashrc.tmpl`](dot_bashrc.tmpl) | `~/.bashrc`, including Pi settings on the Flow Z13 |
-| [`dot_config/`](dot_config/) | `~/.config/` settings for Niri, DMS, Foot, Git, llama-server, and systemd user units |
+| [`dot_config/`](dot_config/) | `~/.config/` settings for Niri, Noctalia, Foot, Git, llama-server, and systemd user units |
 | [`dot_pi/`](dot_pi/) | `~/.pi/` agent settings, including the Helium connection for Puppeteer |
 | [`private_dot_local/bin/executable_update-strix-llama`](private_dot_local/bin/executable_update-strix-llama) | `~/.local/bin/update-strix-llama` |
 | [`Pictures/Wallpapers/`](Pictures/Wallpapers/) | `~/Pictures/Wallpapers/` |

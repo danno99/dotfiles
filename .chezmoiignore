@@ -12,6 +12,7 @@ README.md
 .config/llama-server
 .config/llama-server/**
 .config/systemd/user/llama-router.service
+.config/systemd/user/llama-router-small.service
 .config/systemd/user/pi-helium.service
 .config/systemd/user/pi-helium-proxy.service
 .config/systemd/user/pi-helium.socket
