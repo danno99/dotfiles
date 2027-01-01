@@ -77,46 +77,38 @@ On CachyOS, chezmoi checks the DMI product name and selects the [hardware hook](
 - Runs `flow-z13-undervolt.service` when the systemd user manager starts, including at a console login. Chezmoi links the unit to the user `default.target`. To apply the undervolt in an already running session after deployment, run `systemctl --user daemon-reload && systemctl --user start flow-z13-undervolt.service`.
 - On Limine systems, appends missing `amd_iommu=off`, `amdgpu.gttsize=57344`, `ttm.pages_limit=14680064`, and `ttm.page_pool_size=14680064` arguments and refreshes boot entries. The hardware hook preserves existing values for those keys. If the refresh fails, rerun `chezmoi apply` before rebooting.
 
-## Set up the llama routers
+## Set up llama-swap
 
-Chezmoi deploys the Strix Llama updater, model presets, and router services on a detected Flow Z13 GZ302.
+Chezmoi deploys the `llama-swap` configuration, model definitions, updater scripts, and systemd user service on a detected Flow Z13 GZ302.
 
-After applying the dotfiles, build Strix Llama as your regular user. The updater uses CMake and Ninja to build with Vulkan, native CPU optimizations, and OpenSSL. It keeps its checkout in `~/.local/src/strix-llama.cpp` and installs to `~/.local/opt/strix-llama`.
+After applying the dotfiles, install `llama-swap` and build the llama.cpp backends as your regular user, then enable the service:
 
 ```bash
-~/.local/bin/update-strix-llama &&
+~/.local/bin/update-llama-swap &&
+    ~/.local/bin/update-strix-llama &&
+    ~/.local/bin/update-llama-mainline &&
     systemctl --user daemon-reload &&
-    systemctl --user enable --now llama-router.service llama-router-small.service
+    systemctl --user enable --now llama-swap.service
 ```
 
-The package hook leaves router activation to this step. Both units' CPU affinity and presets' Vulkan and memory settings are tuned for Strix Halo:
+| Script | Source / release | Installs to |
+| --- | --- | --- |
+| [`update-llama-swap`](private_dot_local/bin/executable_update-llama-swap) | Latest `mostlygeek/llama-swap` GitHub release | `~/.local/bin/llama-swap` |
+| [`update-strix-llama`](private_dot_local/bin/executable_update-strix-llama) | `halo-box/strix-llama.cpp` (built with CMake/Ninja/Vulkan) | `~/.local/opt/strix-llama` (checkout in `~/.local/src/strix-llama.cpp`) |
+| [`update-llama-mainline`](private_dot_local/bin/executable_update-llama-mainline) | `ggml-org/llama.cpp` (built with CMake/Ninja/Vulkan) | `~/.local/opt/llama-mainline` (checkout in `~/.local/src/llama.cpp`) |
 
-| Service | Listen address | Models directory | Preset | Max loaded | CPU affinity |
-| --- | --- | --- | --- | --- | --- |
-| [`llama-router.service`](dot_config/systemd/user/llama-router.service) | `127.0.0.1:8080` | `~/.local/share/models` | [`router.ini`](dot_config/llama-server/router.ini) | 1 | CCX 0 (`0-7,16-23`) |
-| [`llama-router-small.service`](dot_config/systemd/user/llama-router-small.service) | `127.0.0.1:8081` | `~/.local/share/models-small` | [`router-small.ini`](dot_config/llama-server/router-small.ini) | 4 | CCX 1 (`8-15,24-31`) |
+The [`llama-swap.service`](dot_config/systemd/user/llama-swap.service) unit listens on `127.0.0.1:8080` with `--watch-config`, loading [`config.yaml`](dot_config/llama-swap/config.yaml) and per-model definitions from `dot_config/llama-swap/models.d/`. GGUF files live in `~/.local/share/models` (defined via the `models-dir` macro in `config.yaml`).
 
-Each router discovers GGUF files in its models directory. Put each model and its companion GGUF files in a subdirectory named after the corresponding section in its preset file. To use a different directory for a service, run `systemctl --user edit <service>` and add a drop-in like this.
+- **`large` group** (`qwen4-35b`, `agnes-3.1-flash`, `muse-glimmer-30b`, `nemochonk-95b`): swaps models on demand with only one large model loaded at a time across both `strix-llama` and mainline `llama.cpp`.
+- **`small` group** (`glm-ocr`): persistent utility model that stays loaded alongside the active large model.
 
-```ini
-[Service]
-Environment="LLAMA_ARG_MODELS_DIR=/mnt/models"
-```
+Use `~/.local/bin/update-strix-llama` (supports `--force` and `--clean`), `~/.local/bin/update-llama-mainline`, and `~/.local/bin/update-llama-swap` for later updates. Both `update-strix-llama` and `update-llama-swap` stop and restart `llama-swap.service` automatically if it is running.
 
-For a manual launch, pass the directory and preset to the router.
+Use these commands to check the service status and read its recent logs:
 
 ```bash
-llama-server --models-dir "$HOME/.local/share/models" \
-    --models-preset "$HOME/.config/llama-server/router.ini" --models-max 1
-```
-
-Use `~/.local/bin/update-strix-llama` for later updates. It records the revision after a successful install, so rerunning after a build or install failure retries the update. If the updater stopped an active router, it attempts to start it again after the install step, including when that step fails. Use `--force` to rebuild the installed revision or `--clean` to clear the build directory and reconfigure.
-
-Use these commands to check the service status and read its recent logs.
-
-```bash
-systemctl --user status llama-router.service llama-router-small.service
-journalctl --user -u llama-router.service -u llama-router-small.service -n 50 --no-pager
+systemctl --user status llama-swap.service
+journalctl --user -u llama-swap.service -n 50 --no-pager
 ```
 
 ## Set up Helium for Pi
@@ -138,7 +130,7 @@ Pi connects to `127.0.0.1:9222`, which starts Helium on demand. After the last c
 | [`.chezmoiscripts/`](.chezmoiscripts/) | Package installation, DNS, shared host setup, and Flow Z13 setup hooks |
 | [`.chezmoiignore`](.chezmoiignore) and [`.chezmoitemplates/`](.chezmoitemplates/) | Deployment rules and shared machine detection |
 | [`dot_bashrc.tmpl`](dot_bashrc.tmpl) | `~/.bashrc`, including Pi settings on the Flow Z13 |
-| [`dot_config/`](dot_config/) | `~/.config/` settings for Niri, Noctalia, Foot, Git, llama-server, and systemd user units |
+| [`dot_config/`](dot_config/) | `~/.config/` settings for Niri, Noctalia, Foot, Git, llama-swap, and systemd user units |
 | [`dot_pi/`](dot_pi/) | `~/.pi/` agent settings, including the Helium connection for Puppeteer |
-| [`private_dot_local/bin/executable_update-strix-llama`](private_dot_local/bin/executable_update-strix-llama) | `~/.local/bin/update-strix-llama` |
+| [`private_dot_local/bin/`](private_dot_local/bin/) | `~/.local/bin/update-llama-swap`, `update-strix-llama`, and `update-llama-mainline` |
 | [`Pictures/Wallpapers/`](Pictures/Wallpapers/) | `~/Pictures/Wallpapers/` |
