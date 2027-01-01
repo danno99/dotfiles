@@ -1,0 +1,34 @@
+models:
+  qwen4-35b:
+    ttl: 600
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 131072
+    metadata:
+      context_length: 131072
+      context_window: 131072
+      architecture:
+        input_modalities: [text, image]
+        output_modalities: [text]
+      capabilities:
+        vision: true
+        reasoning: true
+    cmd: >
+      env RADV_PERFTEST=nogttspill GGML_VK_PREFER_HOST_MEMORY=1 LD_LIBRARY_PATH=${env.HOME}/.local/opt/strix-llama/lib
+      taskset -c 0-7,16-23 ${env.HOME}/.local/opt/strix-llama/bin/llama-server
+      --port ${PORT} --host 127.0.0.1 --alias qwen4-35b --jinja
+      --device Vulkan0 --n-gpu-layers all --fit off --load-mode mmap
+      --override-tensor per_layer_token_embd.weight=CPU
+      --threads 16 --threads-batch 16
+      --parallel 2 --kv-unified --ctx-size 131072 --swa-checkpoints 8 --cache-ram 0
+      --batch-size 2048 --ubatch-size 512
+      --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on
+      --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-adaptive
+      --cache-type-k-draft q8_0 --cache-type-v-draft q8_0
+      --reasoning on --reasoning-preserve
+      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0 --repeat-penalty 1.0
+      --model ${models-dir}/qwen4-35b/Qwen4-35B-A3B-Uncensored-v6-Q5_K_M-GSQ.gguf
+      --lora ${models-dir}/qwen4-35b/Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf
+      --mmproj ${models-dir}/qwen4-35b/Qwen4-35B-A3B-mmproj-F16.gguf

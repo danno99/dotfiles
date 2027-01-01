@@ -1,0 +1,29 @@
+# llama-swap base configuration (AMD Strix Halo)
+# Only immutable paths and group rules live here.
+# Every model's full, explicit llama-server command lives in models.d/*.yaml.
+
+healthCheckTimeout: 180
+logLevel: info
+
+macros:
+  models-dir: ${env.HOME}/.local/share/models
+
+groups:
+  # Only 1 large model loaded at a time across BOTH strix-llama and mainline llama.cpp
+  large:
+    swap: true
+    exclusive: true
+    persistent: false
+    members:
+      - qwen4-35b
+      - agnes-3.1-flash
+      - muse-glimmer-30b
+      - nemochonk-95b
+
+  # Small utility models stay resident alongside whichever large model is active
+  small:
+    swap: false
+    exclusive: false
+    persistent: true
+    members:
+      - glm-ocr

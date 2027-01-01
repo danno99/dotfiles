@@ -1,0 +1,22 @@
+[Unit]
+Description=llama-swap Unified Model Gateway (strix-llama + mainline llama.cpp)
+After=network.target
+
+[Service]
+Type=exec
+LimitMEMLOCK=infinity
+Nice=-10
+
+ExecStart=%h/.local/bin/llama-swap \
+    --config %h/.config/llama-swap/config.yaml \
+    --config-dir %h/.config/llama-swap/models.d \
+    --watch-config \
+    --listen 127.0.0.1:8080
+
+TimeoutStopSec=20
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

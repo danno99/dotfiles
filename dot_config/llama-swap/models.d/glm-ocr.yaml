@@ -1,0 +1,28 @@
+models:
+  glm-ocr:
+    ttl: 600
+    capabilities:
+      in: [text, image]
+      out: [text]
+      context: 16384
+    metadata:
+      context_length: 16384
+      context_window: 16384
+      architecture:
+        input_modalities: [text, image]
+        output_modalities: [text]
+      capabilities:
+        vision: true
+        reasoning: false
+    cmd: >
+      env RADV_PERFTEST=nogttspill GGML_VK_PREFER_HOST_MEMORY=1 LD_LIBRARY_PATH=${env.HOME}/.local/opt/strix-llama/lib
+      taskset -c 8-15,24-31 ${env.HOME}/.local/opt/strix-llama/bin/llama-server
+      --port ${PORT} --host 127.0.0.1 --alias glm-ocr --jinja
+      --device Vulkan0 --n-gpu-layers all --fit off --load-mode mmap
+      --threads 8 --threads-batch 8
+      --parallel 4 --kv-unified --ctx-size 16384 --cache-ram 0
+      --batch-size 2048 --ubatch-size 512
+      --cache-type-k f16 --cache-type-v f16 --flash-attn off
+      --temp 0.0 --top-p 1.0 --repeat-penalty 1.0
+      --model ${models-dir}/glm-ocr/GLM-OCR-Q8_0.gguf
+      --mmproj ${models-dir}/glm-ocr/mmproj-GLM-OCR-Q8_0.gguf

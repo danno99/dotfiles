@@ -1,0 +1,31 @@
+models:
+  nemochonk-95b:
+    ttl: 600
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 131072
+    metadata:
+      context_length: 131072
+      context_window: 131072
+      architecture:
+        input_modalities: [text, image]
+        output_modalities: [text]
+      capabilities:
+        vision: true
+        reasoning: true
+    cmd: >
+      env RADV_PERFTEST=nogttspill GGML_VK_PREFER_HOST_MEMORY=1 LD_LIBRARY_PATH=${env.HOME}/.local/opt/llama-mainline/lib
+      taskset -c 0-7,16-23 ${env.HOME}/.local/opt/llama-mainline/bin/llama-server
+      --port ${PORT} --host 127.0.0.1 --alias nemochonk-95b --jinja
+      --device Vulkan0 --n-gpu-layers all --fit off --load-mode mmap
+      --threads 16 --threads-batch 16
+      --parallel 1 --kv-unified --ctx-size 131072 --swa-checkpoints 8 --cache-ram 0
+      --batch-size 2048 --ubatch-size 512
+      --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on
+      --n-gpu-layers-draft all
+      --temp 1.0 --top-p 1.0 --min-p 0.005
+      --model ${models-dir}/nemochonk-95b/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ3_XXS.gguf
+      --mmproj ${models-dir}/nemochonk-95b/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
+      --model-draft ${models-dir}/nemochonk-95b/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf

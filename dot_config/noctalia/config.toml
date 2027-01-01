@@ -2,11 +2,11 @@
 enable_overdrive = true
 
 [shell.screenshot]
-directory = "{{ .chezmoi.homeDir }}/Pictures/Screenshots"
+directory = "/home/dan/Pictures/Screenshots"
 
 [wallpaper]
 enabled = true
-directory = "{{ .chezmoi.homeDir }}/Pictures/Wallpapers"
+directory = "/home/dan/Pictures/Wallpapers"
 
 [widget.wallpaper]
 enabled = false
@@ -34,10 +34,15 @@ thickness = 26
 padding = 8
 widget_spacing = 4
 capsule = false
-start = ["launcher", "workspaces", "clock"]
+start = [
+    "clock",
+    "launcher",
+    "workspaces",
+]
 center = []
 end = [
     "tray",
+    "cpu-temp",
     "cpu",
     "ram",
     "gpu",
@@ -58,33 +63,40 @@ end = [
 type = "sysmon"
 stat = "cpu_usage"
 visualization = "graph"
-scale = 0.85
+scale = 0.75
 show_value = false
+
+[widget.cpu-temp]
+type = "sysmon"
+stat = "cpu_temp"
+visualization = "guage"
+scale = 0.85
+show_value = true
 
 [widget.ram]
 type = "sysmon"
 stat = "ram_used"
 visualization = "graph"
-scale = 0.85
+scale = 0.75
 show_value = false
 
 [widget.gpu]
 type = "sysmon"
 stat = "gpu_usage"
 visualization = "graph"
-scale = 0.85
+scale = 0.75
 show_value = false
 
 [widget.net_down]
 type = "sysmon"
 stat = "net_rx"
 visualization = "graph"
-scale = 0.85
+scale = 0.75
 show_value = false
 
 [widget.net_up]
 type = "sysmon"
 stat = "net_tx"
 visualization = "graph"
-scale = 0.85
+scale = 0.75
 show_value = false

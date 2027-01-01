@@ -6,7 +6,7 @@ REPO_DIR="$HOME/.local/src/strix-llama.cpp"
 BUILD_DIR="$REPO_DIR/build"
 INSTALL_PREFIX="$HOME/.local/opt/strix-llama"
 INSTALLED_REVISION_FILE="$INSTALL_PREFIX/.installed-revision"
-ROUTER_SERVICE=llama-router.service
+ROUTER_SERVICE=llama-swap.service
 
 CLEAN=0
 FORCE=0

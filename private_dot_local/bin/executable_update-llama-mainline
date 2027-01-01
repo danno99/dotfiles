@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_URL="https://github.com/ggml-org/llama.cpp.git"
+REPO_DIR="$HOME/.local/src/llama.cpp"
+BUILD_DIR="$REPO_DIR/build"
+INSTALL_PREFIX="$HOME/.local/opt/llama-mainline"
+
+if [[ ! -d "$REPO_DIR/.git" ]]; then
+    git clone --depth 1 "$REPO_URL" "$REPO_DIR"
+else
+    git -C "$REPO_DIR" pull --ff-only
+fi
+
+cmake -S "$REPO_DIR" -B "$BUILD_DIR" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DGGML_VULKAN=ON \
+    -DGGML_NATIVE=ON \
+    -DLLAMA_OPENSSL=ON \
+    -DLLAMA_BUILD_TESTS=OFF \
+    -DLLAMA_BUILD_EXAMPLES=OFF
+
+cmake --build "$BUILD_DIR" -j
+cmake --install "$BUILD_DIR" --prefix "$INSTALL_PREFIX"
+
+echo "==> Done! mainline llama-server installed at $(git -C "$REPO_DIR" rev-parse --short HEAD)"

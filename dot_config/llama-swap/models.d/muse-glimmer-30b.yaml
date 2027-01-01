@@ -1,0 +1,34 @@
+models:
+  muse-glimmer-30b:
+    ttl: 600
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 131072
+    metadata:
+      context_length: 131072
+      context_window: 131072
+      architecture:
+        input_modalities: [text, image]
+        output_modalities: [text]
+      capabilities:
+        vision: true
+        reasoning: true
+    cmd: >
+      env RADV_PERFTEST=nogttspill GGML_VK_PREFER_HOST_MEMORY=1 LD_LIBRARY_PATH=${env.HOME}/.local/opt/llama-mainline/lib
+      taskset -c 0-7,16-23 ${env.HOME}/.local/opt/llama-mainline/bin/llama-server
+      --port ${PORT} --host 127.0.0.1 --alias muse-glimmer-30b --jinja
+      --device Vulkan0 --n-gpu-layers all --fit off --load-mode mmap
+      --threads 16 --threads-batch 16
+      --parallel 1 --kv-unified --ctx-size 131072 --swa-checkpoints 8 --cache-ram 0
+      --batch-size 2048 --ubatch-size 512
+      --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on
+      --spec-type draft-dflash2 --spec-draft-n-max 6 --n-gpu-layers-draft all
+      --cache-type-k-draft q8_0 --cache-type-v-draft q8_0
+      --image-max-tokens 4096
+      --reasoning on --reasoning-preserve
+      --temp 1.0 --top-p 0.95 --top-k 64 --min-p 0 --presence-penalty 0 --repeat-penalty 1.0
+      --model ${models-dir}/muse-glimmer-30b/Muse-Glimmer-1.5-30B-Uncensored-Q5_K_M.gguf
+      --mmproj ${models-dir}/muse-glimmer-30b/mmproj-Muse-Glimmer-1.5-30B-Uncensored-F16.gguf
+      --model-draft ${models-dir}/muse-glimmer-30b/dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf
