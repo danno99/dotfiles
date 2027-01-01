@@ -32,19 +32,6 @@ if [[ -n $display_manager_unit && $display_manager_unit != "$ly_unit" ]]; then
     sudo systemctl disable -- "$display_manager_unit"
 fi
 
-# Configure GTK dark theme via gsettings.
-if command -v gsettings >/dev/null; then
-    if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
-        gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' || true
-        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
-    elif command -v dbus-run-session >/dev/null; then
-        dbus-run-session -- sh -c "
-            gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
-            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-        " || true
-    fi
-fi
-
 # Install EasyEffects presets once, for either supported data layout.
 if command -v easyeffects >/dev/null &&
     ! compgen -G "${XDG_DATA_HOME:-$HOME/.local/share}/easyeffects/output/*.json" >/dev/null &&

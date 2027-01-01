@@ -56,7 +56,6 @@ The DNS hook uses the local `systemd-resolved` stub with Quad9, DNS-over-TLS, an
 | Area | Behavior |
 | --- | --- |
 | Ly | Enables `ly@tty2.service` and disables the TTY 2 getty and any other display manager registered as `display-manager.service` for the next boot. Updates existing `animation` and `bigclock` assignments to `matrix` and `en`. The package manifest includes `wayland`. Select a Wayland session in Ly if your desktop provides one. |
-| GTK theme | If `gsettings` is installed, sets `gtk-theme` to `adw-gtk3-dark` and `color-scheme` to `prefer-dark` (using `dbus-run-session` when no session bus is active). |
 | EasyEffects | If EasyEffects is installed and neither of the user’s EasyEffects output directories contains a JSON preset, downloads and runs the upstream EasyEffects Presets installer from its `master` branch. The hook passes `1` as the installer’s input. |
 | Group membership | Adds the current user to any of `render`, `audio`, `video`, and `realtime` that exist and are missing from their memberships. Start a new login session to pick up group changes. |
 
@@ -64,7 +63,7 @@ Some host setup steps report an error or skip a change while the hook continues.
 
 ## Desktop startup and displays
 
-Niri starts Noctalia and sets the GTK dark-mode preference through `gsettings` at session startup. Both commands are in [`cfg/autostart.kdl`](dot_config/niri/cfg/autostart.kdl). Noctalia's configuration is templated at [`dot_config/noctalia/config.toml.tmpl`](dot_config/noctalia/config.toml.tmpl) so the wallpaper directory resolves from `.chezmoi.homeDir`.
+Niri starts Noctalia and sets the GTK dark-mode and theme preferences (`prefer-dark`, `adw-gtk3-dark`) through `gsettings` at session startup. All commands are in [`cfg/autostart.kdl`](dot_config/niri/cfg/autostart.kdl). Noctalia's configuration is templated at [`dot_config/noctalia/config.toml.tmpl`](dot_config/noctalia/config.toml.tmpl) so the wallpaper directory resolves from `.chezmoi.homeDir`.
 
 Niri detects connected displays and chooses their preferred modes. Run `niri msg outputs` from the session to check the selected refresh rate and scale. The shared configuration leaves these choices to Niri.
 

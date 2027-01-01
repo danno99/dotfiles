@@ -5,10 +5,10 @@ models:
       in: [text, image]
       out: [text]
       tools: true
-      context: 131072
+      context: 262144
     metadata:
-      context_length: 131072
-      context_window: 131072
+      context_length: 262144
+      context_window: 262144
       architecture:
         input_modalities: [text, image]
         output_modalities: [text]
@@ -22,7 +22,7 @@ models:
       --device Vulkan0 --n-gpu-layers all --fit off --load-mode mmap
       --override-tensor per_layer_token_embd.weight=CPU
       --threads 16 --threads-batch 16
-      --parallel 2 --kv-unified --ctx-size 131072 --swa-checkpoints 8 --cache-ram 0
+      --parallel 2 --kv-unified --ctx-size 262144 --swa-checkpoints 8 --cache-ram 0
       --batch-size 2048 --ubatch-size 512
       --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on
       --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-adaptive
